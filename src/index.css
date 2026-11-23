@@ -45,6 +45,34 @@ body {
   color: var(--color-foreground);
 }
 
+/* ── Custom Global Scrollbar ── */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--fr-border) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--fr-border);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--fr-muted);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
 /* Fade‑in animation used on auth forms */
 @layer utilities {
   .animate-fade-in { animation: fadeIn 300ms ease-out forwards; }
@@ -1956,7 +1984,6 @@ button[data-variant="danger"]:hover {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  isolation: isolate;
   overflow: hidden;
   padding: 40px;
   color: #fff;
@@ -1966,7 +1993,7 @@ button[data-variant="danger"]:hover {
 .member-overlay__asset {
   position: absolute;
   inset: 0;
-  z-index: -2;
+  z-index: 0;
 }
 
 .member-overlay__asset img {
@@ -1974,21 +2001,23 @@ button[data-variant="danger"]:hover {
   height: 100%;
   object-fit: cover;
   object-position: center;
-  opacity: 0.58;
+  opacity: 0.7;
+  display: block;
   animation: memberImageIn 1s ease both;
 }
 
 .member-overlay__asset-overlay {
   position: absolute;
   inset: 0;
+  z-index: 1;
   background:
-    linear-gradient(180deg, rgba(20,20,19,0.15) 0%, rgba(20,20,19,0.55) 45%, #141413 100%),
-    linear-gradient(90deg, rgba(20,20,19,0.45), transparent);
+    linear-gradient(180deg, rgba(20,20,19,0.2) 0%, rgba(20,20,19,0.65) 50%, #141413 100%),
+    linear-gradient(90deg, rgba(20,20,19,0.5), transparent);
 }
 
 .member-overlay__side-content {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   margin-top: auto;
   margin-bottom: 35px;
 }
@@ -2021,7 +2050,7 @@ button[data-variant="danger"]:hover {
 
 .member-overlay__side-footer {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   justify-content: space-between;
   gap: 10px;
