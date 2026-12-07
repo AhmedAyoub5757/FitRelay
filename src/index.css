@@ -934,11 +934,13 @@ body {
   backdrop-filter: blur(4px);
   z-index: 40;
   opacity: 0;
+  pointer-events: none;
   transition: opacity 240ms ease;
 }
 
 .drawer-backdrop--open {
   opacity: 1;
+  pointer-events: auto;
 }
 
 .drawer {
