@@ -885,30 +885,6 @@ body {
   flex-shrink: 0;
 }
 
-.app-topbar__hamburger {
-  display: none; /* hidden on desktop */
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  border: 1px solid var(--fr-border);
-  background: transparent;
-  color: var(--fr-foreground);
-  cursor: pointer;
-  transition: background 150ms ease;
-  flex-shrink: 0;
-}
-
-.app-topbar__hamburger:hover {
-  background: var(--fr-background);
-}
-
-.app-topbar__hamburger:focus-visible {
-  outline: 2px solid var(--fr-accent);
-  outline-offset: 2px;
-}
-
 .app-topbar__brand {
   display: none;
   font-family: var(--font-display);
@@ -1024,11 +1000,6 @@ body {
   /* Hide desktop sidebar */
   .sidebar {
     display: none;
-  }
-
-  /* Show hamburger + brand in topbar */
-  .app-topbar__hamburger {
-    display: flex;
   }
 
   .app-topbar__brand {

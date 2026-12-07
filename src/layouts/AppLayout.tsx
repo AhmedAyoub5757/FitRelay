@@ -16,7 +16,6 @@ import {
   Settings,
   PanelLeftClose,
   PanelLeftOpen,
-  Menu,
   X,
   LogOut,
   ChevronRight,
@@ -136,11 +135,30 @@ export function AppLayout() {
   // Mobile drawer
   const [drawerOpen, setDrawerOpen] = useState(false)
   const drawerRef     = useRef<HTMLDivElement>(null)
-  const hamburgerRef  = useRef<HTMLButtonElement>(null)
+  const navigationToggleRef = useRef<HTMLButtonElement>(null)
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 767px)').matches)
 
   // Sign-out popover
   const [showSignOut, setShowSignOut] = useState(false)
   const signOutRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 767px)')
+    const handleChange = (event: MediaQueryListEvent) => {
+      setIsMobile(event.matches)
+      if (!event.matches) setDrawerOpen(false)
+    }
+    mediaQuery.addEventListener('change', handleChange)
+    return () => mediaQuery.removeEventListener('change', handleChange)
+  }, [])
+
+  const handleNavigationToggle = useCallback(() => {
+    if (isMobile) {
+      setDrawerOpen(open => !open)
+      return
+    }
+    toggleCollapsed()
+  }, [isMobile, toggleCollapsed])
 
   // Close drawer on route change
   useEffect(() => { setDrawerOpen(false) }, [location.pathname])
@@ -149,7 +167,7 @@ export function AppLayout() {
   useEffect(() => {
     if (!drawerOpen) return
     function handleKey(e: globalThis.KeyboardEvent) {
-      if (e.key === 'Escape') { setDrawerOpen(false); hamburgerRef.current?.focus() }
+      if (e.key === 'Escape') { setDrawerOpen(false); navigationToggleRef.current?.focus() }
     }
     document.addEventListener('keydown', handleKey)
     return () => document.removeEventListener('keydown', handleKey)
@@ -288,6 +306,7 @@ export function AppLayout() {
     <div className="app-shell">
       {/* ════════ DESKTOP SIDEBAR ════════ */}
       <aside
+        id="desktop-sidebar"
         className={`sidebar${collapsed ? ' sidebar--collapsed' : ''}`}
         aria-label="Sidebar navigation"
       >
@@ -306,33 +325,26 @@ export function AppLayout() {
       {/* ════════ MAIN CONTENT ════════ */}
       <div className="app-main">
         <header className="app-topbar">
-          {/* LEFT: mobile hamburger + desktop sidebar toggle */}
+          {/* One control opens the mobile drawer or collapses the desktop sidebar */}
           <div className="app-topbar__left">
-            {/* Mobile hamburger */}
             <button
-              ref={hamburgerRef}
+              ref={navigationToggleRef}
               type="button"
-              onClick={() => setDrawerOpen(true)}
-              className="app-topbar__hamburger"
-              aria-label="Open navigation menu"
-              aria-expanded={drawerOpen}
-              aria-controls="mobile-drawer"
-            >
-              <Menu size={20} aria-hidden="true" />
-            </button>
-
-            {/* Desktop sidebar toggle button */}
-            <button
-              type="button"
-              onClick={toggleCollapsed}
+              onClick={handleNavigationToggle}
               className="app-topbar__sidebar-toggle"
-              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-label={isMobile
+                ? drawerOpen ? 'Close navigation menu' : 'Open navigation menu'
+                : collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-expanded={isMobile ? drawerOpen : !collapsed}
+              aria-controls={isMobile ? 'mobile-drawer' : 'desktop-sidebar'}
+              title={isMobile
+                ? drawerOpen ? 'Close navigation menu' : 'Open navigation menu'
+                : collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
-              {collapsed ? (
-                <PanelLeftOpen size={18} aria-hidden="true" />
-              ) : (
+              {(isMobile ? drawerOpen : !collapsed) ? (
                 <PanelLeftClose size={18} aria-hidden="true" />
+              ) : (
+                <PanelLeftOpen size={18} aria-hidden="true" />
               )}
             </button>
           </div>
@@ -374,7 +386,7 @@ export function AppLayout() {
       <div
         className={`drawer-backdrop${drawerOpen ? ' drawer-backdrop--open' : ''}`}
         aria-hidden="true"
-        onClick={() => { setDrawerOpen(false); hamburgerRef.current?.focus() }}
+        onClick={() => { setDrawerOpen(false); navigationToggleRef.current?.focus() }}
       />
       <div
         id="mobile-drawer"
@@ -391,7 +403,7 @@ export function AppLayout() {
           </div>
           <button
             type="button"
-            onClick={() => { setDrawerOpen(false); hamburgerRef.current?.focus() }}
+            onClick={() => { setDrawerOpen(false); navigationToggleRef.current?.focus() }}
             className="drawer-close"
             aria-label="Close navigation menu"
           >
